@@ -38,3 +38,7 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+
+01-vision-cs231n/a1_backprop_numpy/cs231n/datasets/*
+!01-vision-cs231n/a1_backprop_numpy/cs231n/datasets/get_datasets.sh

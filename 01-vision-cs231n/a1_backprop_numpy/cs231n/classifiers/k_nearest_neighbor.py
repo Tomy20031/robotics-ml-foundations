@@ -10,7 +10,7 @@ class KNearestNeighbor(object):
     def __init__(self):
         pass
 
-    def train(self, X, y):
+    def train(self, X: np.ndarray, y: np.ndarray):
         """
         Train the classifier. For k-nearest neighbors this is just
         memorizing the training data.
@@ -75,6 +75,7 @@ class KNearestNeighbor(object):
                 # training point, and store the result in dists[i, j]. You should   #
                 # not use a loop over dimension, nor use np.linalg.norm().          #
                 #####################################################################
+
                 pass
         return dists
 
