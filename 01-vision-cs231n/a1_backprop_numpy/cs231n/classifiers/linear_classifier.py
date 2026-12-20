@@ -64,7 +64,9 @@ class LinearClassifier(object):
             # Hint: Use np.random.choice to generate indices. Sampling with         #
             # replacement is faster than sampling without replacement.              #
             #########################################################################
-
+            minibatch_indices = np.random.choice(np.arange(X.shape[0]), batch_size, replace=True)
+            X_batch = X[minibatch_indices]
+            y_batch = y[minibatch_indices]
 
             # evaluate loss and gradient
             loss, grad = self.loss(X_batch, y_batch, reg)
@@ -75,7 +77,7 @@ class LinearClassifier(object):
             # TODO:                                                                 #
             # Update the weights using the gradient and the learning rate.          #
             #########################################################################
-
+            self.W -= grad*learning_rate
 
             if verbose and it % 100 == 0:
                 print("iteration %d / %d: loss %f" % (it, num_iters, loss))
@@ -101,6 +103,8 @@ class LinearClassifier(object):
         # TODO:                                                                   #
         # Implement this method. Store the predicted labels in y_pred.            #
         ###########################################################################
+        logits = X @ self.W
+        y_pred = np.argmax(logits, axis=1)
 
         return y_pred
 
