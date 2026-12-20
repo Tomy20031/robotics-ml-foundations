@@ -27,6 +27,10 @@ def affine_forward(x, w, b):
     # TODO: Implement the affine forward pass. Store the result in out. You   #
     # will need to reshape the input into rows.                               #
     ###########################################################################
+    #reshape d_1 ... d_k into D = d_1 * ... * d_k for x
+    # compute out (x@w + b) (gotta check broadcasting dimensions)
+    # x@w is shape (N, M), b is shape (M,) OK, will pad and broadcast as (1, M)
+    out = (np.reshape(x, (x.shape[0], -1)) @ w) + b
 
     ###########################################################################
     #                             END OF YOUR CODE                            #
@@ -56,6 +60,10 @@ def affine_backward(dout, cache):
     ###########################################################################
     # TODO: Implement the affine backward pass.                               #
     ###########################################################################
+    x_dimension_D = np.reshape(x, (x.shape[0], -1))
+    dx = np.reshape(dout @ w.T, x.shape)
+    dw = x_dimension_D.T @ dout
+    db = np.sum(dout, axis=0)
 
     ###########################################################################
     #                             END OF YOUR CODE                            #
@@ -78,7 +86,7 @@ def relu_forward(x):
     ###########################################################################
     # TODO: Implement the ReLU forward pass.                                  #
     ###########################################################################
-
+    out = np.maximum(0, x)
     ###########################################################################
     #                             END OF YOUR CODE                            #
     ###########################################################################
@@ -101,6 +109,8 @@ def relu_backward(dout, cache):
     ###########################################################################
     # TODO: Implement the ReLU backward pass.                                 #
     ###########################################################################
+    mask = x > 0
+    dx = np.where(mask, dout, 0)
 
     ###########################################################################
     #                             END OF YOUR CODE                            #
@@ -711,9 +721,19 @@ def softmax_loss(x, y):
     """
     loss, dx = None, None
 
-    ###########################################################################
-    # TODO: Copy over your solution from A1.
-    ###########################################################################
+    num_train = x.shape[0]
+    scores = np.copy(x)
+
+    # compute the probabilities in numerically stable way
+    scores -= np.max(scores, axis=1).reshape(-1, 1)
+    p = np.exp(scores)
+    p /= np.sum(p, axis=1).reshape(-1, 1)  # normalize
+    logp = np.log(p)
+
+    loss = -logp[np.arange(num_train), y].sum() / num_train
+
+    p[np.arange(num_train), y] -= 1
+    dx = p/num_train
 
     ###########################################################################
     #                             END OF YOUR CODE                            #
