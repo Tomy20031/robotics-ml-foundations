@@ -217,6 +217,18 @@ class FullyConnectedNet(object):
         # beta2, etc. Scale parameters should be initialized to ones and shift     #
         # parameters should be initialized to zeros.                               #
         ############################################################################
+        rng = np.random.default_rng()
+        for layer_index in range(self.num_layers):
+            num_layer = layer_index + 1
+            prev_layer_index = layer_index - 1
+            weight_input_dimension = hidden_dims[prev_layer_index] if prev_layer_index >= 0 else input_dim
+            weight_output_dimension = hidden_dims[layer_index] if num_layer < self.num_layers else num_classes
+            self.params[f'W{num_layer}'] = rng.normal(
+                loc=0.0,
+                scale=weight_scale,
+                size=(weight_input_dimension, weight_output_dimension)
+            )
+            self.params[f'b{num_layer}'] = np.zeros(weight_output_dimension)
 
         ############################################################################
         #                             END OF YOUR CODE                             #
@@ -287,6 +299,22 @@ class FullyConnectedNet(object):
         # self.bn_params[1] to the forward pass for the second batch normalization #
         # layer, etc.                                                              #
         ############################################################################
+        # Forward pass : pass X through each layer (use layer.py code)
+        caches = {} # (num_layer: cache)
+        layer_input = X
+        for layer_index in range(self.num_layers):
+            num_layer = layer_index+1
+            weights = self.params[f"W{num_layer}"]
+            bias = self.params[f"b{num_layer}"]
+
+            if num_layer < self.num_layers:
+                (out, cache) = affine_relu_forward(layer_input, weights, bias)
+                layer_input = out
+                caches[num_layer] = cache
+            else:
+                (out, cache) = affine_forward(layer_input, weights, bias)
+                scores = out
+                caches[num_layer] = cache
 
         ############################################################################
         #                             END OF YOUR CODE                             #
@@ -310,6 +338,21 @@ class FullyConnectedNet(object):
         # automated tests, make sure that your L2 regularization includes a factor #
         # of 0.5 to simplify the expression for the gradient.                      #
         ############################################################################
+        (loss, dx) = softmax_loss(scores, y)
+        upstream_grad = dx
+        for layer_index in range(self.num_layers)[::-1]:
+            num_layer = layer_index + 1
+            cache = caches[num_layer]
+            if num_layer == self.num_layers: # last layer
+                (dx, dw, db) = affine_backward(upstream_grad, cache)
+                upstream_grad = dx
+                grads[f"W{num_layer}"] = dw
+                grads[f"b{num_layer}"] = db
+            else:
+                (dx, dw, db) = affine_relu_backward(upstream_grad, cache)
+                upstream_grad = dx
+                grads[f"W{num_layer}"] = dw
+                grads[f"b{num_layer}"] = db
 
         ############################################################################
         #                             END OF YOUR CODE                             #
